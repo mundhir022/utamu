@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhir Video Space</title>
+    <style>
+        /* CSS YA MSINGI (GLOBAL) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1b3c33; /* Rangi ya kijani kibichi kama muundo ulioupenda */
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* 1. MUUNDO WA LOGIN (Kioo cha Uwazi - Glassmorphism) */
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .login-container h2 {
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 30px;
+            text-transform: lowercase; /* Kama ilivyo kwenye picha yako "login" */
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 5px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #fff;
+            color: #fff;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .login-options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .login-options a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #1b3c33;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .login-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .register-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .register-text a {
+            color: #fff;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+
+        /* 2. MUUNDO WA UKURASA WA VIDEO (VIDEO GALLERY) */
+        .gallery-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+            display: none; /* Inafichwa kwanza hadi mtu alogin */
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-text {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-align: left;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .main-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .sub-title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 5px;
+        }
+
+        /* Grid ya Video (Safu Mbili kama Mchoro Wako) */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .video-grid {
+                grid-template-columns: 1fr; /* Kwenye simu inashuka chini */
+            }
+        }
+
+        .video-card {
+            background: #f7f4eb; /* Rangi ya Cream tulivu kwa ajili ya kadi */
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: #1b3c33;
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: scale(1.02);
+        }
+
+        .video-box {
+            width: 100%;
+            height: 200px;
+            background: #000;
+            display: block;
+        }
+
+        .video-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 12px 15px;
+            font-size: 15px;
+            font-weight: bold;
+            background: #f7f4eb;
+        }
+
+        /* Sehemu ya Pagination (Namba za Kurasa) */
+        .pagination-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .page-btn {
+            background: #fff;
+            color: #1b3c33;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .page-btn.active {
+            background: #d4af37; /* Rangi ya dhahabu/manjano kwa ukurasa hai */
+            color: #fff;
+        }
+
+        /* Sehemu ya Majadiliano ya Haraka Chini */
+        .discussion-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .discussion-bar h4 {
+            font-size: 16px;
+        }
+
+        .discussion-inputs {
+            display: flex;
+            gap: 10px;
+            flex-grow: 1;
+            max-width: 500px;
+        }
+
+        .discussion-inputs input {
+            background: #f7f4eb;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1b3c33;
+            outline: none;
+            width: 100%;
+        }
+
+        .submit-comment-btn {
+            background: #d4af37;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* Kitufe cha Back */
+        .footer-navigation {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .back-btn {
+            background: #fff;
+            color: #1b3c33;
+            border: none;
+            padding: 8px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= 1. SECTION YA LOGIN ================= -->
+    <div class="login-container" id="loginPage">
+        <h2>login</h2>
+        <form onsubmit="handleLogin(event)">
+            <div class="input-group">
+                <input type="text" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <input type="password" placeholder="Password" required>
+            </div>
+            <div class="login-options">
+                <label>
+                    <input type="checkbox"> Remember me
+                </label>
+                <a href="#">Forgot Password??</a>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+            <div class="register-text">
+                Don't have an account? <a href="#">Register</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ================= 2. SECTION YA VIDEO GALLERY ================= -->
+    <div class="gallery-container" id="galleryPage">
+        <div class="logo-text">LOGO</div>
+        
+        <div class="header-section">
+            <h1 class="main-title">Dhir</h1>
+            <p style="font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">Video Space</p>
+            <p class="sub-title">Karibu kuona video zetu bofya video kuha Tazama</p>
+        </div>
+
+        <!-- Grid ya Video (Safu 2, Jumla Video 8 kama mchoro wako) -->
+        <div class="video-grid">
+            <!-- Video 1 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX1.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya Kwanza</div>
+            </div>
+
+            <!-- Video 2 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX2.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya pili</div>
+            </div>
+
+            <!-- Video 3 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX3.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya tau</div>
+            </div>
+
+            <!-- Video 4 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX4.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya nne</div>
+            </div>
+
+            <!-- Video 5 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX5.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya Tano</div>
+            </div>
+
+            <!-- Video 6 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX6.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya Sita</div>
+            </div>
+
+            <!-- Video 7 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX7.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya Kwanza</div>
+            </div>
+
+            <!-- Video 8 -->
+            <div class="video-card">
+                <div class="video-box">
+                    <video controls>
+                        <source src="XXX8.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-info">Video ya Nane</div>
+            </div>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="pagination-bar">
+            <button class="page-btn active">[1]</button>
+            <button class="page-btn">[2]</button>
+            <button class="page-btn">[3]</button>
+            <button class="page-btn">[4]</button>
+            <button class="page-btn">[5]</button>
+            <button class="page-btn">[Inayofuata]</button>
+        </div>
+
+        <!-- Sehemu ya Tujadili Hapa -->
+        <div class="discussion-bar">
+            <h4>Tujadili Hapa</h4>
+            <div class="discussion-inputs">
+                <input type="text" placeholder="Jina lako">
+                <input type="text" placeholder="Maoni yako">
+            </div>
+            <button class="submit-comment-btn">Tuma</button>
+        </div>
+
+        <!-- Kitufe cha Back chini kulia -->
+        <div class="footer-navigation">
+            <button class="back-btn" onclick="goBack()">Back ↶</button>
+        </div>
+    </div>
+
+    <!-- ================= 3. JAVASCRIPT YA KUSHIFTI UKURASA ================= -->
+    <script>
+        function handleLogin(event) {
+            event.preventDefault(); // Kuzuia page isirefresh yenyewe
+            
+            // Ficha Login, Onesha Video Gallery
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('galleryPage').style.display = 'block';
+            
+            // Badilisha muonekano wa body ulingane na gallery layout
+            document.body.style.alignItems = 'flex-start';
+            document.body.style.padding = '40px 20px';
+        }
+
+        function goBack() {
+            // Ficha Video Gallery, Onesha Login
+            document.getElementById('galleryPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'block';
+            
+            // Rudisha body kwenye mfumo wa katikati (center) wa login
+            document.body.style.alignItems = 'center';
+            document.body.style.padding = '0';
+        }
+    </script>
+</body>
+</html>
